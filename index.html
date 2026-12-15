@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Primary Quiz Maker — Math, English, Science &amp; Computer</title>
+<meta name="description" content="Create and play classroom quizzes for Primary 1–6: Math, English, Science and Computer, tagged for IB, Cambridge, or US standards.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">?</div>
+    <div>
+      <h1>Primary Quiz Maker</h1>
+      <p>Math · English · Science · Computer — Primary 1–6</p>
+    </div>
+  </div>
+  <nav class="top-actions" aria-label="Main">
+    <button class="btn btn-ghost" id="nav-library" type="button">Quiz Library</button>
+    <button class="btn btn-ghost" id="nav-results" type="button">Results</button>
+    <button class="btn btn-primary" id="nav-new" type="button">+ New Quiz</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Library -->
+  <section id="view-library" class="view">
+    <div class="filters card">
+      <label>Search
+        <input id="filter-search" type="search" placeholder="Search title or topic…">
+      </label>
+      <label>Subject
+        <select id="filter-subject">
+          <option value="">All subjects</option>
+          <option>Math</option><option>English</option>
+          <option>Science</option><option>Computer</option>
+        </select>
+      </label>
+      <label>Grade
+        <select id="filter-grade">
+          <option value="">All grades</option>
+          <option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+          <option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+        </select>
+      </label>
+      <label>Standard
+        <select id="filter-standard">
+          <option value="">All standards</option>
+          <option>IB</option><option>Cambridge</option><option>US</option>
+        </select>
+      </label>
+      <div class="filter-tools">
+        <button class="btn btn-ghost" id="btn-export" type="button">Export JSON</button>
+        <label class="btn btn-ghost file-btn">Import JSON
+          <input id="input-import" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+    </div>
+    <div id="quiz-grid" class="quiz-grid"></div>
+    <p id="library-empty" class="empty" hidden>No quizzes match. Create a new quiz to get started.</p>
+  </section>
+
+  <!-- Editor -->
+  <section id="view-editor" class="view" hidden>
+    <form id="quiz-form" class="card">
+      <h2 id="editor-title">New Quiz</h2>
+      <div class="form-grid">
+        <label class="wide">Quiz title
+          <input id="q-title" required placeholder="e.g. Multiplication Facts to 12">
+        </label>
+        <label>Subject
+          <select id="q-subject">
+            <option>Math</option><option>English</option>
+            <option>Science</option><option>Computer</option>
+          </select>
+        </label>
+        <label>Grade
+          <select id="q-grade">
+            <option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+            <option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+          </select>
+        </label>
+        <label>Standard
+          <select id="q-standard">
+            <option>IB</option><option>Cambridge</option><option>US</option>
+          </select>
+        </label>
+        <label>Topic
+          <input id="q-topic" placeholder="e.g. Fractions">
+        </label>
+        <label class="wide">Learning objective / standard code
+          <input id="q-objective" placeholder="Enter the exact objective or code from your curriculum">
+        </label>
+      </div>
+      <h3>Questions</h3>
+      <div id="question-list"></div>
+      <button class="btn btn-ghost" id="btn-add-question" type="button">+ Add question</button>
+      <div class="form-actions">
+        <button class="btn btn-ghost" id="btn-cancel-edit" type="button">Cancel</button>
+        <button class="btn btn-primary" type="submit">Save quiz</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Play -->
+  <section id="view-play" class="view" hidden>
+    <div id="play-area"></div>
+  </section>
+
+  <!-- Results -->
+  <section id="view-results" class="view" hidden>
+    <div class="card">
+      <h2>Results</h2>
+      <p class="muted">Classic Quiz attempts saved on this device.</p>
+      <div id="results-list"></div>
+      <button class="btn btn-ghost" id="btn-clear-results" type="button">Clear results</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Built by Rica Mae G. Supa · Design references:
+    <a href="https://kahoot.it/" target="_blank" rel="noopener">Kahoot!</a> ·
+    <a href="https://www.baamboozle.com/" target="_blank" rel="noopener">Baamboozle</a> ·
+    <a href="https://www.adaptedmind.com/Math-Worksheets.html" target="_blank" rel="noopener">AdaptedMind</a>
+  </p>
+</footer>
+
+<template id="question-template">
+  <fieldset class="question-card">
+    <legend></legend>
+    <label>Question
+      <input class="f-text" required placeholder="Type the question">
+    </label>
+    <div class="choices"></div>
+    <div class="form-grid">
+      <label>Time (seconds)
+        <input class="f-time" type="number" min="5" max="120" value="20">
+      </label>
+      <label>Points
+        <input class="f-points" type="number" min="0" max="5000" step="100" value="1000">
+      </label>
+      <label class="wide">Explanation (shown after answering)
+        <input class="f-explanation" placeholder="Why is the answer correct?">
+      </label>
+    </div>
+    <button class="btn btn-danger-ghost btn-remove-question" type="button">Remove question</button>
+  </fieldset>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
