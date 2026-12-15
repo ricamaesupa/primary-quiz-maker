@@ -19,7 +19,7 @@ function starsFor(correct, total) {
 }
 function starRow(n) {
   let out = "";
-  for (let i = 0; i < 3; i++) out += i < n ? "⭐" : '<span class="dim">⭐</span>';
+  for (let i = 0; i < 3; i++) out += i < n ? "⭐" : '<span class="dim">☆</span>';
   return out;
 }
 function shuffle(arr) {
@@ -314,13 +314,17 @@ function openPlay(quiz) {
 /* ---------- Play: Classic (Kahoot!-inspired) ---------- */
 function startClassic(quiz) {
   playState = { quiz: quiz, index: 0, score: 0, answers: [], name: "" };
+  showView("play");
   $("play-area").innerHTML =
     '<div class="card" style="max-width:520px;margin:0 auto;text-align:center">' +
     "<h2>" + esc(quiz.title) + "</h2>" +
     '<label>Player or team name<input id="player-name" placeholder="e.g. Team Star"></label>' +
     '<div class="center-actions"><button class="btn btn-primary" id="classic-start">Start game</button>' +
     '<button class="btn btn-ghost" id="classic-back">Back</button></div></div>';
-  $("classic-back").addEventListener("click", function () { openPlay(quiz); });
+  $("classic-back").addEventListener("click", function () {
+    if (quiz.isMixed) { renderLibrary(); showView("library"); }
+    else openPlay(quiz);
+  });
   $("classic-start").addEventListener("click", function () {
     playState.name = $("player-name").value.trim() || "Player";
     showClassicQuestion();
