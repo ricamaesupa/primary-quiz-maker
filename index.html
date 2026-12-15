@@ -5,27 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Primary Quiz Maker — Math, English, Science &amp; Computer</title>
 <meta name="description" content="Create and play classroom quizzes for Primary 1–6: Math, English, Science and Computer, tagged for IB, Cambridge, or US standards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark" aria-hidden="true">?</div>
+    <div class="brand-mark" aria-hidden="true">★</div>
     <div>
-      <h1>Primary Quiz Maker</h1>
+      <h1><span class="rainbow">Primary Quiz Maker</span></h1>
       <p>Math · English · Science · Computer — Primary 1–6</p>
     </div>
   </div>
   <nav class="top-actions" aria-label="Main">
-    <button class="btn btn-ghost" id="nav-library" type="button">Quiz Library</button>
-    <button class="btn btn-ghost" id="nav-results" type="button">Results</button>
-    <button class="btn btn-primary" id="nav-new" type="button">+ New Quiz</button>
+    <button class="btn btn-ghost" id="nav-library" type="button">📚 Quiz Library</button>
+    <button class="btn btn-ghost" id="nav-results" type="button">🏆 Results</button>
+    <button class="btn btn-primary" id="nav-new" type="button">➕ New Quiz</button>
   </nav>
 </header>
 
 <main>
   <!-- Library -->
   <section id="view-library" class="view">
+    <div class="hero">
+      <span class="deco deco-star" aria-hidden="true">★</span>
+      <span class="deco deco-balloon" aria-hidden="true">🎈</span>
+      <span class="deco deco-rocket" aria-hidden="true">🚀</span>
+      <h2>Ready, set… QUIZ! 🎉</h2>
+      <p>Pick a quiz, tap Play, and see how many stars you can earn. Teachers can create their own quizzes too!</p>
+      <div class="hero-subjects">
+        <span>🔢 Math</span><span>📖 English</span><span>🔬 Science</span><span>💻 Computer</span>
+      </div>
+    </div>
     <div class="filters card">
       <label>Search
         <input id="filter-search" type="search" placeholder="Search title or topic…">
@@ -58,7 +71,7 @@
       </div>
     </div>
     <div id="quiz-grid" class="quiz-grid"></div>
-    <p id="library-empty" class="empty" hidden>No quizzes match. Create a new quiz to get started.</p>
+    <p id="library-empty" class="empty" hidden>🔍 No quizzes here yet. Tap ➕ New Quiz to make your first one!</p>
   </section>
 
   <!-- Editor -->
@@ -111,7 +124,7 @@
   <!-- Results -->
   <section id="view-results" class="view" hidden>
     <div class="card">
-      <h2>Results</h2>
+      <h2>🏆 Results</h2>
       <p class="muted">Classic Quiz attempts saved on this device.</p>
       <div id="results-list"></div>
       <button class="btn btn-ghost" id="btn-clear-results" type="button">Clear results</button>

@@ -8,6 +8,7 @@
 const QUIZ_KEY = "pqm-quizzes-v1";
 const RESULT_KEY = "pqm-results-v1";
 const SHAPES = ["▲", "◆", "●", "■"];
+const SUBJECT_ICONS = { Math: "🔢", English: "📖", Science: "🔬", Computer: "💻" };
 
 const SAMPLE_QUIZZES = [
   {
@@ -103,14 +104,15 @@ function renderLibrary() {
   });
   $("library-empty").hidden = list.length > 0;
   $("quiz-grid").innerHTML = list.map(function (q) {
-    return '<article class="card quiz-card">' +
+    return '<article class="card quiz-card subject-' + esc(q.subject) + '">' +
+      '<div class="quiz-icon" aria-hidden="true">' + (SUBJECT_ICONS[q.subject] || "⭐") + "</div>" +
       '<div class="tags"><span class="tag tag-subject-' + esc(q.subject) + '">' + esc(q.subject) + "</span>" +
       '<span class="tag">' + esc(q.grade) + '</span><span class="tag">' + esc(q.standard) + "</span></div>" +
       "<h3>" + esc(q.title) + "</h3>" +
       '<p class="meta">' + esc(q.topic || "General") + " · " + q.questions.length + " questions</p>" +
       (q.objective ? '<p class="objective">' + esc(q.objective) + "</p>" : "") +
       '<div class="card-actions">' +
-      '<button class="btn btn-primary btn-small" data-act="play" data-id="' + q.id + '">▶ Play</button>' +
+      '<button class="btn btn-primary btn-small" data-act="play" data-id="' + q.id + '">▶ Play now!</button>' +
       '<button class="btn btn-ghost btn-small" data-act="edit" data-id="' + q.id + '">Edit</button>' +
       '<button class="btn btn-ghost btn-small" data-act="duplicate" data-id="' + q.id + '">Duplicate</button>' +
       '<button class="btn btn-danger-ghost btn-small" data-act="delete" data-id="' + q.id + '">Delete</button>' +
@@ -200,12 +202,12 @@ function openPlay(quiz) {
     '<p class="muted">' + esc(quiz.subject) + " · " + esc(quiz.grade) + " · " +
     esc(quiz.standard) + " · " + quiz.questions.length + " questions</p></div>" +
     '<div class="mode-picker">' +
-    '<button class="card mode-card" data-mode="classic"><h3>▶ Classic Quiz</h3>' +
-    "<p>One question at a time with a timer, answer tiles, and points. Best on the big screen.</p></button>" +
-    '<button class="card mode-card" data-mode="team"><h3>▦ Team Grid</h3>' +
-    "<p>Teams pick numbered tiles and answer together. No student devices needed.</p></button>" +
-    '<button class="card mode-card" data-mode="worksheet"><h3>✎ Worksheet</h3>' +
-    "<p>Print this quiz as a practice sheet, with an optional answer key.</p></button>" +
+    '<button class="card mode-card mode-classic" data-mode="classic"><span class="mode-icon" aria-hidden="true">🚀</span><h3>Classic Quiz</h3>' +
+    "<p>Race the timer! One question at a time with big colourful answer tiles and points. Best on the big screen.</p></button>" +
+    '<button class="card mode-card mode-team" data-mode="team"><span class="mode-icon" aria-hidden="true">👥</span><h3>Team Grid</h3>' +
+    "<p>Teams pick a mystery tile and answer together. No student devices needed — just teamwork!</p></button>" +
+    '<button class="card mode-card mode-worksheet" data-mode="worksheet"><span class="mode-icon" aria-hidden="true">✏️</span><h3>Worksheet</h3>' +
+    "<p>Print this quiz as a practice sheet to write on, with an optional answer key for the teacher.</p></button>" +
     "</div>" +
     '<div class="center-actions"><button class="btn btn-ghost" id="play-back">← Back to library</button></div>';
   $("play-back").addEventListener("click", function () { showView("library"); });
@@ -278,7 +280,7 @@ function answerClassic(choice, remaining) {
   });
   const last = playState.index === quiz.questions.length - 1;
   $("classic-feedback").innerHTML =
-    '<p class="feedback">' + (choice === -1 ? "Time's up!" : isCorrect ? "Correct! +" + earned + " points" : "Not quite.") + "</p>" +
+    '<p class="feedback">' + (choice === -1 ? "⏰ Time's up!" : isCorrect ? "🎉 Correct! +" + earned + " points ⭐" : "💪 Not quite — good try!") + "</p>" +
     (q.explanation ? '<p class="explanation">' + esc(q.explanation) + "</p>" : "") +
     '<div class="center-actions"><button class="btn btn-primary" id="classic-next">' +
     (last ? "See results" : "Next question") + "</button></div>";
@@ -298,9 +300,9 @@ function finishClassic() {
   });
   save(RESULT_KEY, results);
   $("play-area").innerHTML =
-    '<div class="card" style="text-align:center"><h2>Well done, ' + esc(playState.name) + "!</h2>" +
-    '<p class="question-text">' + playState.score + " points</p>" +
-    '<p class="muted">' + correctCount + " of " + quiz.questions.length + " correct</p>" +
+    '<div class="card" style="text-align:center"><h2>🏆 Well done, ' + esc(playState.name) + "! 🎉</h2>" +
+    '<p class="question-text">⭐ ' + playState.score + " points ⭐</p>" +
+    '<p class="muted">You got ' + correctCount + " of " + quiz.questions.length + " correct. Great job!</p>" +
     '<div class="center-actions"><button class="btn btn-primary" id="again">Play again</button>' +
     '<button class="btn btn-ghost" id="to-library">Back to library</button></div></div>';
   $("again").addEventListener("click", function () { startClassic(quiz); });
@@ -311,7 +313,7 @@ function finishClassic() {
 function startTeam(quiz) {
   playState = {
     quiz: quiz, used: quiz.questions.map(function () { return false; }),
-    teams: [{ name: "Team A", score: 0 }, { name: "Team B", score: 0 }], turn: 0
+    teams: [{ name: "⭐ Team Star", score: 0 }, { name: "🚀 Team Rocket", score: 0 }], turn: 0
   };
   renderTeamGrid();
 }
@@ -365,7 +367,7 @@ function showTeamQuestion(i) {
       });
       $("team-feedback").innerHTML =
         '<p class="feedback">' + (isCorrect ?
-          "Correct! " + esc(playState.teams[playState.turn].name) + " +" + q.points : "Not quite.") + "</p>" +
+          "🎉 Correct! " + esc(playState.teams[playState.turn].name) + " +" + q.points + " ⭐" : "💪 Not quite — good try!") + "</p>" +
         (q.explanation ? '<p class="explanation">' + esc(q.explanation) + "</p>" : "") +
         '<div class="center-actions"><button class="btn btn-primary" id="team-next">Back to grid</button></div>';
       $("team-next").addEventListener("click", function () {
