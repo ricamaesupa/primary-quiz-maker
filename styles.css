@@ -105,12 +105,68 @@ main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
 }
 .hero p { margin: 0; font-size: clamp(16px, 2.6vw, 20px); font-weight: 700; max-width: 620px; }
 .hero .hero-subjects { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
-.hero .hero-subjects span {
-  background: rgba(255, 255, 255, .94); color: var(--ink);
+.hero .hero-subjects button {
+  background: rgba(255, 255, 255, .94); color: var(--ink); border: none; cursor: pointer;
   font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px;
   padding: 7px 14px; border-radius: 999px;
   box-shadow: 0 3px 0 rgba(38, 48, 94, .25);
+  transition: transform .12s ease;
 }
+.hero .hero-subjects button:hover { transform: translateY(-2px) scale(1.04); }
+.hero .hero-subjects button.active { background: var(--yellow); }
+.hero-mascot { display: flex; gap: 12px; align-items: center; margin-top: 18px; max-width: 640px; }
+.hero-mascot .mascot { font-size: 54px; animation: floaty 3.4s ease-in-out infinite; }
+.hero-mascot .speech {
+  background: #fff; color: var(--ink); border-radius: 18px; padding: 12px 16px;
+  font-size: 16px; position: relative; box-shadow: 0 4px 0 rgba(38, 48, 94, .25);
+}
+.hero-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.btn-hero {
+  background: linear-gradient(135deg, #57d977, var(--green)); color: #fff;
+  font-size: 19px; padding: 13px 28px; box-shadow: 0 5px 0 rgba(20, 102, 61, .65);
+}
+.btn-hero:hover { box-shadow: 0 7px 0 rgba(20, 102, 61, .65); }
+.btn-hero-ghost { background: rgba(255,255,255,.94); color: var(--primary-dark); font-size: 17px; padding: 13px 24px; }
+.grade-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+.grade-pills-label { font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 17px; }
+.grade-pills button, .topic-chips button {
+  border: 3px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 15px;
+  padding: 7px 16px; border-radius: 999px; box-shadow: 0 3px 0 rgba(38,48,94,.14);
+  transition: transform .12s ease;
+}
+.grade-pills button:hover, .topic-chips button:hover { transform: translateY(-2px); }
+.grade-pills button.active, .topic-chips button.active { background: var(--yellow); border-color: #e0a400; }
+.mixed-card {
+  display: grid; gap: 16px; margin-bottom: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: center;
+  background: linear-gradient(150deg, #fff, #fff7d6); border-color: #ffd94d;
+}
+.mixed-card h3 { margin: 0 0 6px; font-size: 24px; }
+.mixed-card p { margin: 0; color: var(--muted); font-weight: 700; line-height: 1.5; }
+.mixed-controls { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); align-items: end; }
+.topic-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.topic-chips:empty { display: none; }
+.quiz-stars { font-size: 19px; letter-spacing: 2px; margin-top: 8px; }
+.quiz-stars .dim { opacity: .25; filter: grayscale(1); }
+.mastered-badge {
+  display: inline-block; background: linear-gradient(135deg, #57d977, var(--green)); color: #fff;
+  font-family: "Fredoka", sans-serif; font-weight: 600; font-size: 13px;
+  padding: 4px 12px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+  box-shadow: 0 3px 0 rgba(20,102,61,.5);
+}
+.stat-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 16px 0; }
+.stat-card {
+  text-align: center; border: 3px solid var(--line); border-radius: 20px; padding: 16px 10px;
+  background: linear-gradient(160deg, #fff, #f3efff);
+}
+.stat-card .stat-num { font-family: "Fredoka", sans-serif; font-size: 34px; font-weight: 700; display: block; }
+.stat-card .stat-label { color: var(--muted); font-weight: 800; font-size: 14px; }
+.subject-progress { margin: 8px 0 18px; display: grid; gap: 10px; }
+.subject-progress .row { display: grid; grid-template-columns: 130px 1fr 52px; gap: 10px; align-items: center; font-weight: 800; }
+.progress-track { height: 18px; background: #eceeff; border-radius: 999px; overflow: hidden; border: 2px solid var(--line); }
+.progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--green)); }
+.finish-stars { font-size: 52px; letter-spacing: 8px; margin: 8px 0; animation: pop .6s ease; }
 .hero .deco { position: absolute; pointer-events: none; user-select: none; }
 .hero .deco-star { font-size: 44px; color: var(--yellow); top: 18px; right: 28px; animation: floaty 3s ease-in-out infinite; }
 .hero .deco-rocket { font-size: 58px; right: 96px; bottom: 16px; animation: floaty 3.8s ease-in-out infinite reverse; }

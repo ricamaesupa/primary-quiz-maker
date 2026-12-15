@@ -35,10 +35,60 @@
       <span class="deco deco-rocket" aria-hidden="true">🚀</span>
       <h2>Ready, set… QUIZ! 🎉</h2>
       <p>Pick a quiz, tap Play, and see how many stars you can earn. Teachers can create their own quizzes too!</p>
-      <div class="hero-subjects">
-        <span>🔢 Math</span><span>📖 English</span><span>🔬 Science</span><span>💻 Computer</span>
+      <div class="hero-mascot">
+        <span class="mascot" aria-hidden="true">🦉</span>
+        <p class="speech">Hi, I'm Professor Hoot! Practice a little every day, earn stars, and master new skills. Let's go!</p>
+      </div>
+      <div class="hero-cta">
+        <button class="btn btn-hero" id="hero-mixed" type="button">▶ Start Mixed Practice</button>
+        <button class="btn btn-hero-ghost" id="hero-create" type="button">➕ Create a Quiz</button>
+      </div>
+      <div class="hero-subjects" role="group" aria-label="Browse by subject">
+        <button type="button" data-subject-chip="Math">🔢 Math</button>
+        <button type="button" data-subject-chip="English">📖 English</button>
+        <button type="button" data-subject-chip="Science">🔬 Science</button>
+        <button type="button" data-subject-chip="Computer">💻 Computer</button>
       </div>
     </div>
+    <div class="grade-pills" role="group" aria-label="Browse by grade">
+      <span class="grade-pills-label">🎓 My grade:</span>
+      <button type="button" data-grade-pill="">All</button>
+      <button type="button" data-grade-pill="Primary 1">P1</button>
+      <button type="button" data-grade-pill="Primary 2">P2</button>
+      <button type="button" data-grade-pill="Primary 3">P3</button>
+      <button type="button" data-grade-pill="Primary 4">P4</button>
+      <button type="button" data-grade-pill="Primary 5">P5</button>
+      <button type="button" data-grade-pill="Primary 6">P6</button>
+    </div>
+    <div class="card mixed-card" id="mixed-card">
+      <div class="mixed-text">
+        <h3>🌟 Mixed Practice</h3>
+        <p>Questions shuffled from your quizzes — like a mini test. Miss some? We'll build a review round and a printable worksheet from just the ones you missed.</p>
+      </div>
+      <div class="mixed-controls">
+        <label>Subject
+          <select id="mixed-subject">
+            <option value="">All subjects</option>
+            <option>Math</option><option>English</option>
+            <option>Science</option><option>Computer</option>
+          </select>
+        </label>
+        <label>Grade
+          <select id="mixed-grade">
+            <option value="">All grades</option>
+            <option>Primary 1</option><option>Primary 2</option><option>Primary 3</option>
+            <option>Primary 4</option><option>Primary 5</option><option>Primary 6</option>
+          </select>
+        </label>
+        <label>Questions
+          <select id="mixed-count">
+            <option>5</option><option selected>10</option><option>15</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" id="btn-mixed" type="button">▶ Start practice</button>
+      </div>
+    </div>
+    <div id="topic-chips" class="topic-chips" aria-label="Browse by topic"></div>
     <div class="filters card">
       <label>Search
         <input id="filter-search" type="search" placeholder="Search title or topic…">
@@ -124,8 +174,9 @@
   <!-- Results -->
   <section id="view-results" class="view" hidden>
     <div class="card">
-      <h2>🏆 Results</h2>
-      <p class="muted">Classic Quiz attempts saved on this device.</p>
+      <h2>🏆 My Progress</h2>
+      <p class="muted">Stars, mastery, and Classic Quiz attempts saved on this device.</p>
+      <div id="results-summary"></div>
       <div id="results-list"></div>
       <button class="btn btn-ghost" id="btn-clear-results" type="button">Clear results</button>
     </div>

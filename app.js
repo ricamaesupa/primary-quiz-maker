@@ -10,6 +10,27 @@ const RESULT_KEY = "pqm-results-v1";
 const SHAPES = ["▲", "◆", "●", "■"];
 const SUBJECT_ICONS = { Math: "🔢", English: "📖", Science: "🔬", Computer: "💻" };
 
+function starsFor(correct, total) {
+  if (!total) return 0;
+  const pct = correct / total;
+  if (pct >= 0.9) return 3;
+  if (pct >= 0.7) return 2;
+  return 1;
+}
+function starRow(n) {
+  let out = "";
+  for (let i = 0; i < 3; i++) out += i < n ? "⭐" : '<span class="dim">⭐</span>';
+  return out;
+}
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+
 const SAMPLE_QUIZZES = [
   {
     id: "sample-math", title: "Sample: Multiplication Facts", subject: "Math",
@@ -103,13 +124,41 @@ function renderLibrary() {
       (!search || (q.title + " " + (q.topic || "")).toLowerCase().includes(search));
   });
   $("library-empty").hidden = list.length > 0;
+  // Sync browse pills/chips with the filters.
+  document.querySelectorAll("[data-grade-pill]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.gradePill === grade);
+  });
+  document.querySelectorAll("[data-subject-chip]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.subjectChip === subject);
+  });
+  const topics = [];
+  quizzes.forEach(function (q) {
+    if (q.topic && !topics.includes(q.topic)) topics.push(q.topic);
+  });
+  $("topic-chips").innerHTML = topics.length
+    ? '<span class="grade-pills-label">🎯 Skills:</span>' + topics.map(function (t) {
+        return '<button type="button" data-topic-chip="' + esc(t) + '"' +
+          (search === t.toLowerCase() ? ' class="active"' : "") + ">" + esc(t) + "</button>";
+      }).join("")
+    : "";
   $("quiz-grid").innerHTML = list.map(function (q) {
+    const mine = results.filter(function (r) { return r.quiz === q.title; });
+    const bestPct = mine.length
+      ? Math.max.apply(null, mine.map(function (r) { return r.total ? r.correct / r.total : 0; }))
+      : 0;
+    const bestStars = mine.length
+      ? Math.max.apply(null, mine.map(function (r) { return starsFor(r.correct, r.total); }))
+      : 0;
     return '<article class="card quiz-card subject-' + esc(q.subject) + '">' +
       '<div class="quiz-icon" aria-hidden="true">' + (SUBJECT_ICONS[q.subject] || "⭐") + "</div>" +
       '<div class="tags"><span class="tag tag-subject-' + esc(q.subject) + '">' + esc(q.subject) + "</span>" +
       '<span class="tag">' + esc(q.grade) + '</span><span class="tag">' + esc(q.standard) + "</span></div>" +
-      "<h3>" + esc(q.title) + "</h3>" +
+      "<h3>" + esc(q.title) +
+      (bestPct >= 0.8 ? '<span class="mastered-badge">🏅 Mastered!</span>' : "") + "</h3>" +
       '<p class="meta">' + esc(q.topic || "General") + " · " + q.questions.length + " questions</p>" +
+      '<p class="quiz-stars" title="Best stars so far">' + starRow(bestStars) +
+      (mine.length ? ' <span class="meta">· played ' + mine.length + (mine.length === 1 ? " time" : " times") + "</span>"
+                   : ' <span class="meta">· not played yet</span>') + "</p>" +
       (q.objective ? '<p class="objective">' + esc(q.objective) + "</p>" : "") +
       '<div class="card-actions">' +
       '<button class="btn btn-primary btn-small" data-act="play" data-id="' + q.id + '">▶ Play now!</button>' +
@@ -191,6 +240,47 @@ function collectQuiz() {
     topic: $("q-topic").value.trim(),
     objective: $("q-objective").value.trim(),
     questions: questions
+  };
+}
+
+/* ---------- Mixed Practice (personalised review) ---------- */
+function buildMixedQuiz() {
+  const subject = $("mixed-subject").value;
+  const grade = $("mixed-grade").value;
+  const count = Number($("mixed-count").value) || 10;
+  const pool = [];
+  quizzes.forEach(function (q) {
+    if (subject && q.subject !== subject) return;
+    if (grade && q.grade !== grade) return;
+    q.questions.forEach(function (question) { pool.push(question); });
+  });
+  if (!pool.length) {
+    alert("No questions found for that subject and grade yet. Create a quiz first!");
+    return null;
+  }
+  return {
+    id: "mixed-" + uid(),
+    title: "Mixed Practice" + (subject ? ": " + subject : ""),
+    subject: subject || "All subjects",
+    grade: grade || "Primary 1–6",
+    standard: "Mixed",
+    topic: "Mixed review",
+    objective: "",
+    isMixed: true,
+    questions: shuffle(pool).slice(0, Math.min(count, pool.length))
+  };
+}
+function missedQuizFrom(quiz, answers) {
+  const missed = quiz.questions.filter(function (q, i) {
+    return answers[i] && answers[i].choice !== q.correct;
+  });
+  if (!missed.length) return null;
+  return {
+    id: "review-" + uid(),
+    title: "Review: " + quiz.title.replace(/^Review: /, ""),
+    subject: quiz.subject, grade: quiz.grade, standard: quiz.standard,
+    topic: "Missed questions", objective: "", isMixed: true,
+    questions: shuffle(missed)
   };
 }
 
@@ -299,13 +389,31 @@ function finishClassic() {
     correct: correctCount, total: quiz.questions.length
   });
   save(RESULT_KEY, results);
+  const earnedStars = starsFor(correctCount, quiz.questions.length);
+  const review = missedQuizFrom(quiz, playState.answers);
   $("play-area").innerHTML =
     '<div class="card" style="text-align:center"><h2>🏆 Well done, ' + esc(playState.name) + "! 🎉</h2>" +
+    '<p class="finish-stars">' + starRow(earnedStars) + "</p>" +
     '<p class="question-text">⭐ ' + playState.score + " points ⭐</p>" +
-    '<p class="muted">You got ' + correctCount + " of " + quiz.questions.length + " correct. Great job!</p>" +
-    '<div class="center-actions"><button class="btn btn-primary" id="again">Play again</button>' +
+    '<p class="muted">You got ' + correctCount + " of " + quiz.questions.length + " correct" +
+    (correctCount / quiz.questions.length >= 0.8 ? " — skill mastered! 🏅" : ". Great job!") + "</p>" +
+    (review
+      ? '<p class="muted">🦉 Professor Hoot says: practice the ' + review.questions.length +
+        " you missed and you'll master them in no time!</p>"
+      : '<p class="muted">🦉 Professor Hoot says: perfect — nothing missed!</p>') +
+    '<div class="center-actions">' +
+    (review ? '<button class="btn btn-primary" id="review-missed">🎯 Practice my missed questions</button>' +
+              '<button class="btn btn-ghost" id="review-worksheet">✏️ Print missed worksheet</button>' : "") +
+    '<button class="btn ' + (review ? "btn-ghost" : "btn-primary") + '" id="again">Play again</button>' +
     '<button class="btn btn-ghost" id="to-library">Back to library</button></div></div>';
-  $("again").addEventListener("click", function () { startClassic(quiz); });
+  if (review) {
+    $("review-missed").addEventListener("click", function () { startClassic(review); });
+    $("review-worksheet").addEventListener("click", function () { showWorksheet(review); });
+  }
+  $("again").addEventListener("click", function () {
+    startClassic(quiz.isMixed && quiz.title.indexOf("Mixed Practice") === 0
+      ? (buildMixedQuiz() || quiz) : quiz);
+  });
   $("to-library").addEventListener("click", function () { renderLibrary(); showView("library"); });
 }
 
@@ -383,7 +491,8 @@ function showWorksheet(quiz) {
   $("play-area").innerHTML =
     '<div class="center-actions no-print">' +
     '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ws-key" style="width:auto;margin:0"> Show answer key</label>' +
-    '<button class="btn btn-primary" id="ws-print">Print worksheet</button>' +
+    '<button class="btn btn-primary" id="ws-print">🖨️ Print worksheet</button>' +
+    '<button class="btn btn-ghost" id="ws-shuffle">🔀 Shuffle questions</button>' +
     '<button class="btn btn-ghost" id="ws-back">Back</button></div>' +
     '<div class="card worksheet"><h2>' + esc(quiz.title) + "</h2>" +
     '<p class="muted">' + esc(quiz.subject) + " · " + esc(quiz.grade) + " · " + esc(quiz.standard) +
@@ -402,15 +511,47 @@ function showWorksheet(quiz) {
     }).join("") + "</ol></div></div>";
   $("ws-key").addEventListener("change", function (e) { $("ws-answers").hidden = !e.target.checked; });
   $("ws-print").addEventListener("click", function () { window.print(); });
+  $("ws-shuffle").addEventListener("click", function () {
+    const copy = Object.assign({}, quiz, { questions: shuffle(quiz.questions) });
+    showWorksheet(copy);
+  });
   $("ws-back").addEventListener("click", function () { openPlay(quiz); });
 }
 
 /* ---------- Results ---------- */
 function renderResults() {
   if (!results.length) {
-    $("results-list").innerHTML = '<p class="empty">No results yet. Play a Classic Quiz first.</p>';
+    $("results-summary").innerHTML = "";
+    $("results-list").innerHTML = '<p class="empty">🦉 No stars yet. Play a Classic Quiz or Mixed Practice to start earning!</p>';
     return;
   }
+  const totalStars = results.reduce(function (s, r) { return s + starsFor(r.correct, r.total); }, 0);
+  const avgPct = Math.round(100 * results.reduce(function (s, r) {
+    return s + (r.total ? r.correct / r.total : 0);
+  }, 0) / results.length);
+  const masteredTitles = {};
+  results.forEach(function (r) {
+    if (r.total && r.correct / r.total >= 0.8) masteredTitles[r.quiz] = true;
+  });
+  const subjects = ["Math", "English", "Science", "Computer"];
+  const bars = subjects.map(function (subject) {
+    const mine = results.filter(function (r) { return r.subject === subject; });
+    if (!mine.length) return "";
+    const pct = Math.round(100 * mine.reduce(function (s, r) {
+      return s + (r.total ? r.correct / r.total : 0);
+    }, 0) / mine.length);
+    return '<div class="row"><span>' + (SUBJECT_ICONS[subject] || "") + " " + subject + "</span>" +
+      '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+      "<span>" + pct + "%</span></div>";
+  }).join("");
+  $("results-summary").innerHTML =
+    '<div class="stat-grid">' +
+    '<div class="stat-card"><span class="stat-num">⭐ ' + totalStars + '</span><span class="stat-label">Stars earned</span></div>' +
+    '<div class="stat-card"><span class="stat-num">' + results.length + '</span><span class="stat-label">Quizzes played</span></div>' +
+    '<div class="stat-card"><span class="stat-num">' + avgPct + '%</span><span class="stat-label">Average correct</span></div>' +
+    '<div class="stat-card"><span class="stat-num">🏅 ' + Object.keys(masteredTitles).length + '</span><span class="stat-label">Skills mastered</span></div>' +
+    "</div>" +
+    (bars ? '<h3>Progress by subject</h3><div class="subject-progress">' + bars + "</div>" : "");
   $("results-list").innerHTML = '<table class="results-table"><thead><tr>' +
     "<th>Date</th><th>Player</th><th>Quiz</th><th>Subject</th><th>Grade</th><th>Correct</th><th>Score</th>" +
     "</tr></thead><tbody>" + results.map(function (r) {
@@ -426,6 +567,34 @@ $("nav-results").addEventListener("click", function () { renderResults(); showVi
 $("nav-new").addEventListener("click", function () { openEditor(null); });
 ["filter-search", "filter-subject", "filter-grade", "filter-standard"].forEach(function (id) {
   $(id).addEventListener("input", renderLibrary);
+});
+$("hero-mixed").addEventListener("click", function () {
+  $("mixed-card").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("hero-create").addEventListener("click", function () { openEditor(null); });
+$("btn-mixed").addEventListener("click", function () {
+  const mixed = buildMixedQuiz();
+  if (mixed) startClassic(mixed);
+});
+document.querySelectorAll("[data-grade-pill]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    $("filter-grade").value = btn.dataset.gradePill;
+    renderLibrary();
+  });
+});
+document.querySelectorAll("[data-subject-chip]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    const current = $("filter-subject").value;
+    $("filter-subject").value = current === btn.dataset.subjectChip ? "" : btn.dataset.subjectChip;
+    renderLibrary();
+  });
+});
+$("topic-chips").addEventListener("click", function (e) {
+  const btn = e.target.closest("[data-topic-chip]");
+  if (!btn) return;
+  const current = $("filter-search").value.trim().toLowerCase();
+  $("filter-search").value = current === btn.dataset.topicChip.toLowerCase() ? "" : btn.dataset.topicChip;
+  renderLibrary();
 });
 $("quiz-grid").addEventListener("click", function (e) {
   const btn = e.target.closest("[data-act]");
